@@ -1,0 +1,7 @@
+﻿Rôle;Droit modèle;Table;Condition
+Base_Dijon;read;Sites;"'Sites'[base] = ""Dijon"""
+Base_Lille;read;Sites;"'Sites'[base] = ""Lille"""
+Base_Lyon;read;Sites;"'Sites'[base] = ""Lyon"""
+Base_Nantes;read;Sites;"'Sites'[base] = ""Nantes"""
+Base_Reims;read;Sites;"'Sites'[base] = ""Reims"""
+Base_Tours;read;Sites;"'Sites'[base] = ""Tours"""

@@ -1,0 +1,14 @@
+// Aissatou Diallo / SaarTE
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Sites'[base],
+    "Véhicules", [Véhicules], "Km", [Distance], "Pannes", [Pannes constatées],
+    "Jours actifs", [Jours utilisés], "Disponibles", [Jours disponibles],
+    "Demandes", [Demandes reçues], "Prêts", [Prêts], "Loyers", [Loyer évitable]
+)
+ORDER BY 'Sites'[base]
+EVALUATE
+SUMMARIZECOLUMNS('Adoption'[choix],"Binômes",[Binômes],"Km évitables",[Distance évitable],"Énergie en euros",[Gain énergie],"CO2e en tonnes",[CO2 évitable])
+ORDER BY [Km évitables]
+EVALUATE
+ROW("Véhicules",[Véhicules],"Km",[Distance],"Électriques",[Km électriques],"Pannes",[Pannes constatées],"Prêts",[Prêts],"Priorités",[Priorités])

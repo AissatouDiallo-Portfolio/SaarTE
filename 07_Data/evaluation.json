@@ -1,0 +1,17 @@
+{
+  "validation_ap": {
+    "Régression logistique": 0.1767118883184103,
+    "Forêt aléatoire": 0.14719252798281252,
+    "Réseau neuronal": 0.13791361677294314
+  },
+  "selection": "Régression logistique",
+  "test_ap": 0.22145687600247166,
+  "roc_auc": 0.8061776223923062,
+  "n": 1728,
+  "positives": 57,
+  "controles": 180,
+  "reperes": 27,
+  "precision": 0.15,
+  "rappel": 0.47368421052631576,
+  "reference": 0.03298611111111111
+}

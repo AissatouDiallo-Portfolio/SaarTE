@@ -1,0 +1,5 @@
+Aissatou Diallo / SaarTE / Archive des contrôles V2
+
+Aissatou_Diallo_ST.pbip 8 tables, 8 relations, 61 mesures, 6 rôles.
+7 pages, 113 objets, 5 signets, 195 références visuelles examinées.
+Structure hors Desktop uniquement. Aucun calcul DAX ni contrôle de sécurité effectif.

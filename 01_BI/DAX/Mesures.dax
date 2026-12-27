@@ -1,0 +1,189 @@
+// Aissatou Diallo / SaarTE
+// Catalogue exécutable dans la vue de requêtes DAX. Les définitions sont locales à cette requête.
+DEFINE
+    // Parc   Distance sur le périmètre filtré.
+    MEASURE 'Activite'[Distance] = SUM('Activite'[km])
+    // Parc   Km électriques sur le périmètre filtré.
+    MEASURE 'Activite'[Km électriques] = SUM('Activite'[km_elec])
+    // Parc   Carburant sur le périmètre filtré.
+    MEASURE 'Activite'[Carburant] = SUM('Activite'[litres])
+    // Parc   Recharge sur le périmètre filtré.
+    MEASURE 'Activite'[Recharge] = SUM('Activite'[kwh])
+    // Parc   Jours utilisés sur le périmètre filtré.
+    MEASURE 'Activite'[Jours utilisés] = SUM('Activite'[actifs])
+    // Parc   Jours disponibles sur le périmètre filtré.
+    MEASURE 'Activite'[Jours disponibles] = SUM('Activite'[ouverts])
+    // Parc   Immobilisation sur le périmètre filtré.
+    MEASURE 'Activite'[Immobilisation] = SUM('Activite'[immobilises])
+    // Parc   Émissions kg sur le périmètre filtré.
+    MEASURE 'Activite'[Émissions kg] = SUM('Activite'[kg])
+    // Parc   Pannes constatées sur le périmètre filtré.
+    MEASURE 'Activite'[Pannes constatées] = SUM('Activite'[pannes])
+    // Parc   Frais atelier sur le périmètre filtré.
+    MEASURE 'Activite'[Frais atelier] = SUM('Activite'[reparations])
+    // Parc   Dépense énergie sur le périmètre filtré.
+    MEASURE 'Activite'[Dépense énergie] = SUM('Activite'[energie])
+    // Parc   Véhicules sur le périmètre filtré.
+    MEASURE 'Activite'[Véhicules] = DISTINCTCOUNT('Activite'[vehicule])
+    // Parc   Km parcourus sur le périmètre filtré.
+    MEASURE 'Activite'[Km parcourus] = [Distance]
+    // Parc   Jours actifs divisés par les jours disponibles, hors immobilisations.
+    MEASURE 'Activite'[Utilisation] = DIVIDE([Jours utilisés], [Jours disponibles])
+    // Parc   Disponibilité sur le périmètre filtré.
+    MEASURE 'Activite'[Disponibilité] = DIVIDE([Jours disponibles], [Jours disponibles] + [Immobilisation])
+    // Parc   Énergie et atelier, hors achat et location.
+    MEASURE 'Activite'[Coût suivi] = [Dépense énergie] + [Frais atelier]
+    // Parc   Milliers euros sur le périmètre filtré.
+    MEASURE 'Activite'[Milliers euros] = DIVIDE([Coût suivi], 1000)
+    // Parc   Coût kilométrique sur le périmètre filtré.
+    MEASURE 'Activite'[Coût kilométrique] = DIVIDE([Coût suivi],[Distance])
+    // Parc   Émissions tonnes sur le périmètre filtré.
+    MEASURE 'Activite'[Émissions tonnes] = DIVIDE([Émissions kg],1000)
+    // Parc   Grammes de CO₂e par kilomètre, énergie d’usage uniquement.
+    MEASURE 'Activite'[Intensité] = DIVIDE(1000 * [Émissions kg], [Distance])
+    // Parc   Part électrique sur le périmètre filtré.
+    MEASURE 'Activite'[Part électrique] = DIVIDE([Km électriques],[Distance])
+    // Parc   Part thermique sur le périmètre filtré.
+    MEASURE 'Activite'[Part thermique] = DIVIDE([Distance]-[Km électriques],[Distance])
+    // Parc   Part des véhicules électriques parmi ceux du parc sélectionné.
+    MEASURE 'Activite'[Parc électrique] = DIVIDE(COALESCE(CALCULATE(DISTINCTCOUNT('Parc'[vehicule]),KEEPFILTERS('Parc'[moteur]="Électrique")),0),DISTINCTCOUNT('Parc'[vehicule]))
+    // Parc   Roulage électrique sur le périmètre filtré.
+    MEASURE 'Activite'[Roulage électrique] = [Part électrique]
+    // Parc   Volume carburant sur le périmètre filtré.
+    MEASURE 'Activite'[Volume carburant] = [Carburant]
+    // Parc   Charge totale sur le périmètre filtré.
+    MEASURE 'Activite'[Charge totale] = [Recharge]
+    // Parc   Maximum jauge sur le périmètre filtré.
+    MEASURE 'Activite'[Maximum jauge] = 1
+    // Parc   Minimum jauge sur le périmètre filtré.
+    MEASURE 'Activite'[Minimum jauge] = 0
+    // Covoiturage   Participation postulée au covoiturage, 50 % par défaut.
+    MEASURE 'Activite'[Participation] = SELECTEDVALUE('Adoption'[taux],0.5)
+    // Covoiturage   Binômes sur le périmètre filtré.
+    MEASURE 'Activite'[Binômes] = COALESCE(COUNTROWS(Partages), 0)
+    // Covoiturage   Paires possibles sur le périmètre filtré.
+    MEASURE 'Activite'[Paires possibles] = [Binômes]
+    // Covoiturage   Distance évitable sur le périmètre filtré.
+    MEASURE 'Activite'[Distance évitable] = COALESCE(SUM('Partages'[km])*[Participation], 0)
+    // Covoiturage   Litres évitables sur le périmètre filtré.
+    MEASURE 'Activite'[Litres évitables] = COALESCE(SUM('Partages'[litres])*[Participation], 0)
+    // Covoiturage   Montant potentiel valorisé selon la participation, hors détour.
+    MEASURE 'Activite'[Gain énergie] = COALESCE(SUM('Partages'[euros])*[Participation], 0)
+    // Covoiturage   CO2 évitable sur le périmètre filtré.
+    MEASURE 'Activite'[CO2 évitable] = COALESCE(DIVIDE(SUM('Partages'[kg])*[Participation],1000), 0)
+    // Covoiturage   Places occupées sur le périmètre filtré.
+    MEASURE 'Activite'[Places occupées] = DIVIDE(SUM('Partages'[passagers]),SUM('Partages'[places]))
+    // Covoiturage   Kilomètres modélisés comme évitables rapportés aux kilomètres parcourus.
+    MEASURE 'Activite'[Trafic évitable] = DIVIDE([Distance évitable],[Distance])
+    // Covoiturage   Km bruts sur le périmètre filtré.
+    MEASURE 'Activite'[Km bruts] = SUM('Partages'[km])
+    // Prêts   Demandes reçues sur le périmètre filtré.
+    MEASURE 'Activite'[Demandes reçues] = COALESCE(COUNTROWS(Demandes), 0)
+    // Prêts   Prêts sur le périmètre filtré.
+    MEASURE 'Activite'[Prêts] = COALESCE(SUM('Demandes'[couvert]), 0)
+    // Prêts   Prêts possibles sur le périmètre filtré.
+    MEASURE 'Activite'[Prêts possibles] = [Prêts]
+    // Prêts   Couverture sur le périmètre filtré.
+    MEASURE 'Activite'[Couverture] = DIVIDE([Prêts],[Demandes reçues])
+    // Prêts   Reste à louer sur le périmètre filtré.
+    MEASURE 'Activite'[Reste à louer] = [Demandes reçues]-[Prêts]
+    // Prêts   Taux résiduel sur le périmètre filtré.
+    MEASURE 'Activite'[Taux résiduel] = DIVIDE([Reste à louer],[Demandes reçues])
+    // Prêts   Loyer initial sur le périmètre filtré.
+    MEASURE 'Activite'[Loyer initial] = SUM('Demandes'[location])
+    // Prêts   Loyers bruts théoriquement évitables pour les demandes couvertes.
+    MEASURE 'Activite'[Loyer évitable] = COALESCE(SUMX(Demandes,'Demandes'[location]*'Demandes'[couvert]), 0)
+    // Prêts   Coût résiduel sur le périmètre filtré.
+    MEASURE 'Activite'[Coût résiduel] = [Loyer initial]-[Loyer évitable]
+    // Prêts   Part évitable sur le périmètre filtré.
+    MEASURE 'Activite'[Part évitable] = DIVIDE([Loyer évitable],[Loyer initial])
+    // Atelier   Jours atelier sur le périmètre filtré.
+    MEASURE 'Activite'[Jours atelier] = [Immobilisation]
+    // Atelier   Véhicules classés sur le périmètre filtré.
+    MEASURE 'Activite'[Véhicules classés] = COUNTROWS(Risque)
+    // Atelier   Véhicules du groupe des quinze premiers du classement national.
+    MEASURE 'Activite'[Priorités] = COALESCE(SUM('Risque'[priorite]), 0)
+    // Atelier   Prioritaires sur le périmètre filtré.
+    MEASURE 'Activite'[Prioritaires] = DIVIDE([Priorités],[Véhicules classés])
+    // Atelier   Avec alerte sur le périmètre filtré.
+    MEASURE 'Activite'[Avec alerte] = DIVIDE(COALESCE(COUNTROWS(FILTER(Risque, 'Risque'[alertes] > 0)), 0), [Véhicules classés])
+    // 07 Temps   Kilomètres du mois précédent si un seul mois est en contexte.
+    MEASURE 'Activite'[Distance M-1] = IF(HASONEVALUE('Mois'[ordre]), CALCULATE([Distance], DATEADD('Mois'[Date], -1, MONTH)))
+    // 07 Temps   Évolution des kilomètres par rapport au mois antérieur.
+    MEASURE 'Activite'[Variation distance] = VAR _precedent = [Distance M-1] RETURN DIVIDE([Distance] - _precedent, _precedent)
+    // 07 Temps   Kilomètres cumulés depuis janvier.
+    MEASURE 'Activite'[Distance cumulée] = TOTALYTD([Distance], 'Mois'[Date])
+    // 02 Énergie et coûts   Rapport de la consommation au kilométrage hors mode électrique.
+    MEASURE 'Activite'[Litres aux 100 km thermiques] = DIVIDE(100 * [Carburant], [Distance] - [Km électriques])
+    // 02 Énergie et coûts   Électricité par cent kilomètres parcourus en mode électrique.
+    MEASURE 'Activite'[Énergie aux 100 km électriques] = DIVIDE(100 * [Recharge], [Km électriques])
+    // 04 Covoiturage   Distance résiduelle théorique sans détour.
+    MEASURE 'Activite'[Km restant à parcourir] = [Distance] - [Distance évitable]
+    // 01 Activité   Rapport du kilométrage au parc actif ou disponible sur la période.
+    MEASURE 'Activite'[Km par véhicule] = DIVIDE([Distance], [Véhicules])
+    // 01 Activité   Rang décroissant parmi les bases retenues selon le taux d’utilisation.
+    MEASURE 'Activite'[Rang de base] = IF(ISINSCOPE('Sites'[base]), RANKX(ALLSELECTED('Sites'[base]), [Utilisation], , DESC, DENSE))
+EVALUATE
+ROW(
+    "Distance", [Distance],
+    "Km électriques", [Km électriques],
+    "Carburant", [Carburant],
+    "Recharge", [Recharge],
+    "Jours utilisés", [Jours utilisés],
+    "Jours disponibles", [Jours disponibles],
+    "Immobilisation", [Immobilisation],
+    "Émissions kg", [Émissions kg],
+    "Pannes constatées", [Pannes constatées],
+    "Frais atelier", [Frais atelier],
+    "Dépense énergie", [Dépense énergie],
+    "Véhicules", [Véhicules],
+    "Km parcourus", [Km parcourus],
+    "Utilisation", [Utilisation],
+    "Disponibilité", [Disponibilité],
+    "Coût suivi", [Coût suivi],
+    "Milliers euros", [Milliers euros],
+    "Coût kilométrique", [Coût kilométrique],
+    "Émissions tonnes", [Émissions tonnes],
+    "Intensité", [Intensité],
+    "Part électrique", [Part électrique],
+    "Part thermique", [Part thermique],
+    "Parc électrique", [Parc électrique],
+    "Roulage électrique", [Roulage électrique],
+    "Volume carburant", [Volume carburant],
+    "Charge totale", [Charge totale],
+    "Maximum jauge", [Maximum jauge],
+    "Minimum jauge", [Minimum jauge],
+    "Participation", [Participation],
+    "Binômes", [Binômes],
+    "Paires possibles", [Paires possibles],
+    "Distance évitable", [Distance évitable],
+    "Litres évitables", [Litres évitables],
+    "Gain énergie", [Gain énergie],
+    "CO2 évitable", [CO2 évitable],
+    "Places occupées", [Places occupées],
+    "Trafic évitable", [Trafic évitable],
+    "Km bruts", [Km bruts],
+    "Demandes reçues", [Demandes reçues],
+    "Prêts", [Prêts],
+    "Prêts possibles", [Prêts possibles],
+    "Couverture", [Couverture],
+    "Reste à louer", [Reste à louer],
+    "Taux résiduel", [Taux résiduel],
+    "Loyer initial", [Loyer initial],
+    "Loyer évitable", [Loyer évitable],
+    "Coût résiduel", [Coût résiduel],
+    "Part évitable", [Part évitable],
+    "Jours atelier", [Jours atelier],
+    "Véhicules classés", [Véhicules classés],
+    "Priorités", [Priorités],
+    "Prioritaires", [Prioritaires],
+    "Avec alerte", [Avec alerte],
+    "Distance M-1", [Distance M-1],
+    "Variation distance", [Variation distance],
+    "Distance cumulée", [Distance cumulée],
+    "Litres aux 100 km thermiques", [Litres aux 100 km thermiques],
+    "Énergie aux 100 km électriques", [Énergie aux 100 km électriques],
+    "Km restant à parcourir", [Km restant à parcourir],
+    "Km par véhicule", [Km par véhicule],
+    "Rang de base", [Rang de base]
+)

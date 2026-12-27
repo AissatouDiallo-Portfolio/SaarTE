@@ -1,0 +1,5 @@
+# Aissatou Diallo / SaarTE
+numpy==2.3.5
+scikit-learn==1.8.0
+threadpoolctl==3.6.0
+openpyxl==3.1.5

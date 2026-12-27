@@ -1,0 +1,77 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "6661422ca08f4b4b26e6",
+  "displayName": "Repères au survol",
+  "displayOption": "FitToPage",
+  "width": 520,
+  "height": 302,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EAF0F4'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "type": "Tooltip",
+  "visibility": "HiddenInViewMode",
+  "pageBinding": {
+    "name": "a21ded06b49fa7944df7",
+    "type": "Tooltip",
+    "acceptsFilterContext": "Default",
+    "parameters": [
+      {
+        "name": "9c14c039302c621a278d",
+        "boundFilter": "1e89c50b9481cc8ab0b3",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Parc"
+              }
+            },
+            "Property": "vehicule"
+          }
+        },
+        "asAggregation": false
+      }
+    ]
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "1e89c50b9481cc8ab0b3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Parc"
+              }
+            },
+            "Property": "vehicule"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "User"
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr"><meta charset="UTF-8"><meta name="author" content="Aissatou Diallo"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SaarTE V2 | Recette sous Windows</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EDF5F7;color:#103d3d;font:16px/1.48 'Segoe UI',system-ui,sans-serif}
+main,header>div,footer>div{margin:auto;width:min(100% - 36px,1040px)}header{background:#082C4B;color:#fff;padding:34px 0}
+small{color:#B2F1C7;font-size:12px;font-weight:700;letter-spacing:2px}h1{font-size:clamp(30px,5vw,47px);margin:5px 0 10px;line-height:1.13;letter-spacing:-1.3px}
+header p{max-width:810px;color:#dcf2ed;margin:0}section,details{background:white;margin:20px auto;padding:20px 24px;border:1px solid #d2e2da;border-radius:8px}
+a{color:#06655c;font-weight:600}p,summary{margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}label{font-size:14px;font-weight:600}
+#info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}input,select,textarea,button,.import{font:inherit;border:1px solid #b6ccc4;padding:10px 11px;background:white;color:#143e3d;border-radius:5px}
+input,textarea,select{width:100%;margin-top:5px}textarea{resize:vertical}button,.import,summary{cursor:pointer;font-weight:600}button,.import{font-size:14px}button:hover,.import:hover{border-color:#095a53}
+.major{background:#B2F1C7;border:1px solid transparent}summary{color:#006B89}#query{font:13px/1.5 monospace;white-space:pre}#qstatus{font-size:14px}
+.row{display:grid;gap:7px 24px;grid-template-columns:1fr 175px;padding:17px 0;border-top:1px solid #d5e5de}
+.row:last-child{padding-bottom:2px}.row p{font-size:14px;color:#3b615e;margin:4px 0}.row textarea{grid-column:1/-1;margin:0;font-size:14px}.row select{align-self:start;font-size:14px}
+select[data-s="1"]{background:#ddf4d5}select[data-s="2"]{background:#ffe5d8}select[data-s="3"]{background:#fff1c6}
+footer{position:sticky;bottom:0;background:#082C4B;color:white;padding:13px 0}footer>div,.rowbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+output{flex:1;font-size:15px;min-width:160px}#note{font-size:14px;color:#4a6c67;margin:10px 0 20px}#from{max-width:100%;margin:6px 0}
+@media(max-width:650px){.row,#info{grid-template-columns:1fr}.row{gap:4px}section,details{padding:16px}footer>div{gap:6px}output{flex-basis:100%;font-size:13px}button{padding:8px 10px}}
+@media print{body{background:white;font-size:11pt}header{padding:10px 0;color:#123;background:white}header p,small{color:#123}footer,details,#note,section.intro a{display:none}section{margin:0;padding:0;border:none}h2{margin:12px 0 4px;break-after:avoid}.row{break-inside:avoid;padding:5px}.row select,.row textarea,.row p{font-size:10pt}.row textarea:placeholder-shown{display:none}.row textarea{overflow:visible} }
+</style>
+<header><div><small>SAARTE &nbsp;/&nbsp; VERSION 2</small><h1>Recette Power BI Desktop</h1><p>Ouvre le rapport dans Desktop, puis reporte ici chaque résultat observé. Cette fiche fonctionne localement. Elle ne lit ni ton logiciel ni ton PBIX. Exporte tes réponses avant de fermer la page.</p></div></header>
+<main>
+<section class="intro"><h2>Environnement de test</h2>
+<p><a href="../01_BI/Guide/Guide.pdf" target="_blank">Guide Windows</a> &nbsp; · &nbsp; <a href="Validation.pdf" target="_blank">État initial</a> &nbsp; · &nbsp; <a href="../01_BI/Modele/Habilitations.csv" download>Rôles du modèle</a></p>
+<div id="info"><label>Date du test<input type="date" id="day"></label><label>Version de Power BI Desktop<input id="desktop" placeholder="Numéro dans À propos"></label><label>Version de Windows<input id="windows" placeholder="Version et édition"></label><label>Fichier testé<input id="name" placeholder="Nom de la copie testée"></label></div></section>
+<details id="dax"><summary>Copier une requête DAX à exécuter dans Desktop</summary>
+<p>Quitte le mode de simulation de rôle. Dans la vue Requête DAX, crée un nouvel onglet vide, colle le texte d’une seule requête puis lance l’exécution.</p>
+<select id="which" aria-label="Requête à copier"></select><textarea id="query" rows="8" readonly aria-label="Texte DAX"></textarea>
+<div class="rowbar"><button id="copy">Copier la requête</button><span id="qstatus" role="status"></span></div></details>
+<details><summary>Reprendre un compte rendu JSON exporté</summary><p>Le chargement remplace les réponses de la fiche en cours. Utilise un fichier exporté depuis cette version.</p><input id="from" aria-label="Importer un fichier JSON" type="file" accept=".json"><span id="importstatus" role="status"></span></details>
+<div id="tests"></div>
+<p id="note">Conserve séparément les captures et les résultats des requêtes. En cas d’erreur, note l’étape, la page et le message exact en retirant les données personnelles. Le compte rendu ne constitue pas une certification automatique.</p>
+</main>
+<footer><div><output aria-live="polite" id="count"></output><button id="text">Exporter en texte</button><button id="json" class="major">Sauvegarder en JSON</button></div></footer>
+<script>
+'use strict'
+const suite=[["Ouverture", [["Ouverture de la source", "Ouvrir Aissatou_Diallo_ST.pbip depuis un dossier local extrait avec les deux dossiers associés."], ["Actualisation", "Charger les 8 tables. Laisser le paramètre CheminExcel vide pour utiliser les données intégrées."], ["Modèle et mesures", "Contrôler les 8 relations. Ouvrir les mesures, la vue Modèle et les étapes Power Query."], ["Périmètre de référence", "Le parc compte 144 véhicules. Les équipes parcourent 1 871 008 km, dont 722 005 km en mode électrique. On observe 57 pannes."]]], ["Lecture du rapport", [["Vue du parc", "Examiner les indicateurs affichés, les libellés et les interactions de la page."], ["Énergie et carbone", "Examiner les indicateurs affichés, les libellés et les interactions de la page."], ["Covoiturage", "Examiner les indicateurs affichés, les libellés et les interactions de la page."], ["Prêts entre équipes", "Examiner les indicateurs affichés, les libellés et les interactions de la page."], ["Maintenance prédictive", "Examiner les indicateurs affichés, les libellés et les interactions de la page."]]], ["Calculs et navigation", [["Filtre métier", "Sur la base de Lyon, vérifier 24 véhicules et 255 242 km. Relever 14 pannes et 160 propositions de prêt pour 167 demandes."], ["Hypothèses", "Dans Covoiturage, modifier la participation à partir de 50 %. Les 1 246 binômes constituent un potentiel. Vérifier le sens de variation des kilomètres évitables."], ["Cohérence des totaux", "Un prêt correspond à la mise à disposition temporaire d’un véhicule entre équipes. Sur 664 demandes, 614 sont couvertes dans la simulation."], ["Navigation", "Essayer les boutons avec Ctrl + clic en mode édition. Vérifier la page d’extraction et l’infobulle."], ["Signets", "Modifier les choix de chaque page puis revenir à la situation initiale."], ["Calculs DAX", "Dans la vue Requête DAX, exécuter le contrôle sans rôle actif. Comparer les trois jeux de résultats aux totaux du groupe, aux bases et aux scénarios de participation."]]], ["Sécurité", [["Base_Dijon", "Sélectionner uniquement ce rôle. Vérifier le périmètre autorisé, les totaux, les exclusions, le détail et les effets de la réinitialisation."], ["Base_Lille", "Sélectionner uniquement ce rôle. Vérifier le périmètre autorisé, les totaux, les exclusions, le détail et les effets de la réinitialisation."], ["Base_Lyon", "Un seul site visible, 24 véhicules, 255 242 km et 14 pannes sur 2025."], ["Base_Nantes", "Sélectionner uniquement ce rôle. Vérifier le périmètre autorisé, les totaux, les exclusions, le détail et les effets de la réinitialisation."], ["Base_Reims", "Sélectionner uniquement ce rôle. Vérifier le périmètre autorisé, les totaux, les exclusions, le détail et les effets de la réinitialisation."], ["Base_Tours", "Sélectionner uniquement ce rôle. Vérifier le périmètre autorisé, les totaux, les exclusions, le détail et les effets de la réinitialisation."]]], ["Copie autonome", [["Enregistrement", "Quitter la simulation de rôle. Enregistrer sous au format PBIX."], ["Réouverture", "Fermer complètement Desktop et rouvrir la copie. Contrôler les données et les filtres."], ["Portabilité", "Ouvrir le PBIX seul sur un autre poste hors connexion, sans actualisation et sans dépendance au dossier initial."]]]],scripts={"Verification": "EVALUATE\nSUMMARIZECOLUMNS(\n    'Sites'[base],\n    \"Véhicules\", [Véhicules], \"Km\", [Distance], \"Pannes\", [Pannes constatées],\n    \"Jours actifs\", [Jours utilisés], \"Disponibles\", [Jours disponibles],\n    \"Demandes\", [Demandes reçues], \"Prêts\", [Prêts], \"Loyers\", [Loyer évitable]\n)\nORDER BY 'Sites'[base]\nEVALUATE\nSUMMARIZECOLUMNS('Adoption'[choix],\"Binômes\",[Binômes],\"Km évitables\",[Distance évitable],\"Énergie en euros\",[Gain énergie],\"CO2e en tonnes\",[CO2 évitable])\nORDER BY [Km évitables]\nEVALUATE\nROW(\"Véhicules\",[Véhicules],\"Km\",[Distance],\"Électriques\",[Km électriques],\"Pannes\",[Pannes constatées],\"Prêts\",[Prêts],\"Priorités\",[Priorités])\n"},id=x=>document.getElementById(x),fields=['day','desktop','windows','name'],checks=[],statuses=['Non testé','Réussi','Échec','Bloqué']
+let dirty=false
+function el(tag,parent,content){let a=document.createElement(tag);if(content!==undefined)a.textContent=content;parent.appendChild(a);return a}
+for(const [area,items] of suite){
+ const s=el('section',id('tests'));el('h2',s,area)
+ for(const [label,task] of items){
+ let i=checks.length+1,r=el('div',s);r.className='row'
+ let info=el('div',r);el('strong',info,String(i).padStart(2,'0')+'    '+label);el('p',info,task)
+ const status=el('select',r);status.setAttribute('aria-label','Résultat • '+label)
+ for(const text of statuses)status.add(new Option(text,text))
+ const comment=el('textarea',r);comment.rows=1;comment.setAttribute('aria-label','Observation • '+label);comment.placeholder='Valeur observée, preuve ou message d’erreur'
+ checks.push({area,label,status,comment})
+ }
+}
+function update(){let n=[0,0,0,0];for(let r of checks){let k=r.status.selectedIndex;n[k]++;r.status.dataset.s=k}
+ id('count').textContent=n[1]+' / '+checks.length+' réussis   ·   '+n[2]+' en échec   ·   '+n[3]+' bloqués   ·   '+n[0]+' à tester'}
+function state(){return {edition:'SaarTEV2-recette01',dateExport:new Date().toISOString(),contexte:Object.fromEntries(fields.map(k=>[k,id(k).value])),tests:checks.map(c=>({rubrique:c.area,controle:c.label,resultat:c.status.value,note:c.comment.value}))}}
+function save(asJson){
+ const s=state()
+ let message=['SaarTE V2 | Contrôles manuels de Power BI Desktop',id('count').textContent,'Date du test    '+s.contexte.day,'Desktop    '+s.contexte.desktop,'Windows    '+s.contexte.windows,'Fichier    '+s.contexte.name,'',...s.tests.map((r,i)=>(i+1)+'. '+r.rubrique+' / '+r.controle+'    ['+r.resultat+']\n'+r.note+'\n')].join('\n')
+ const content=asJson?JSON.stringify(s,null,2):'\ufeff'+message
+ const url=URL.createObjectURL(new Blob([content],{type:asJson?'application/json':'text/plain;charset=UTF-8'}))
+ const a=el('a',document.body);a.href=url;a.download='Recette_SaarTE_V2.'+(asJson?'json':'txt');a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);dirty=false
+}
+id('text').onclick=()=>save(false);id('json').onclick=()=>save(true)
+id('from').onchange=async e=>{
+ try{if(!e.target.files.length)return
+ const x=JSON.parse(await e.target.files[0].text())
+ if(x.edition!=='SaarTEV2-recette01'||x.tests.length!==checks.length||fields.some(k=>typeof x.contexte[k]!=='string')||x.tests.some((r,i)=>!statuses.includes(r.resultat)||r.controle!==checks[i].label||typeof r.note!=='string'))throw Error()
+ if(dirty&&!confirm('Remplacer les réponses en cours ?'))return
+ fields.forEach(k=>id(k).value=x.contexte[k]);checks.forEach((c,i)=>{c.status.value=x.tests[i].resultat;c.comment.value=x.tests[i].note})
+ update();dirty=false;id('importstatus').textContent='Réponses rechargées.'
+ }catch(err){id('importstatus').textContent='Fichier incompatible. Les réponses sont conservées.'}finally{e.target.value=''}
+}
+for(let key of Object.keys(scripts))id('which').add(new Option(key+'.dax',key))
+id('which').onchange=()=>{id('query').value=scripts[id('which').value];id('qstatus').textContent=''}
+id('which').onchange()
+id('copy').onclick=async()=>{id('query').select();try{await navigator.clipboard.writeText(id('query').value);id('qstatus').textContent='Requête copiée.'}catch{ id('qstatus').textContent='Texte sélectionné. Appuie sur Ctrl + C.'}}
+for(let n of ['info','tests'])id(n).addEventListener('input',()=>{dirty=true;update()})
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
+update()
+</script></html>
+
+
+<div style="font:12px/1.5 Arial,sans-serif;color:inherit;text-align:center;padding:12px 0">Aissatou Diallo &nbsp; / &nbsp; SaarTE</div>

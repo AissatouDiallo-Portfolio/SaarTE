@@ -1,0 +1,55 @@
+Aissatou Diallo / SaarTE
+
+SaarTE    /    Reproduire l’analyse
+
+Ouvrir SaarTE.sqlite dans un client SQLite 3.35 ou plus récent. Utiliser une copie de travail. Le fichier contient les données simulées complètes. Exécuter SaarTE.sql pour reconstruire les cinq vues et afficher les contrôles. Le script laisse intactes les tables sources. Les tables mensuel, duos et prets conservent les résultats de référence à la livraison. Pour un nouveau calcul, utiliser les vues dont le nom commence par v_.
+
+Origine des données
+
+Le parc, les demandes, les capteurs et les déplacements sont simulés. Les indicateurs décrivent l’exercice 2025. Aucun résultat ne vaut constat opérationnel. Les facteurs de coût et d’émission sont des hypothèses pédagogiques.
+
+Les tables vehicules et calendrier décrivent l’affectation, les jours disponibles et les voitures de réserve. La table trajets contient un aller-retour par journée utilisée. Les horaires sont en minutes depuis minuit. La table atelier regroupe pannes et frais par véhicule et par mois. Les capteurs fournissent un relevé par véhicule en fin de mois de janvier 2022 à décembre 2025. La variable panne_suivante est inconnue pour décembre 2025.
+
+Les vues à interroger
+
+v_mouvements calcule les dépenses et les émissions de chaque mission à partir de la table hypotheses. Le coût suivi n’inclut ni les loyers ni l’achat de véhicules.
+
+v_covoiturage retient les binômes qui se choisissent réciproquement. Le premier critère est la somme des écarts en minutes à l’aller et au retour, puis l’identifiant. À capacité suffisante, le véhicule le moins émetteur reste en circulation. Il s’agit d’une règle de rapprochement locale qui peut laisser des paires à explorer. Elle ne garantit pas le meilleur regroupement de toute la flotte.
+
+v_transferts classe les voitures de bureau libres de la base et les demandes du jour. Les voitures électriques passent en premier. Les demandes sans correspondance conservent un véhicule nul. Les contraintes d’autonomie et les compétences du conducteur nécessitent encore une validation. Cette simulation utilise les disponibilités avant covoiturage.
+
+v_mensuel agrège séparément les sources avant jointure, avec une ligne par véhicule et par mois. v_indicateurs consolide ces lignes par équipe.
+
+Exemples de requêtes
+
+SELECT * FROM v_covoiturage
+WHERE trajet_hote = 20989 AND trajet_evite = 20546;
+
+SELECT * FROM v_transferts WHERE id = 183;
+
+SELECT vehicule, ouverts, actifs, km FROM v_mensuel
+WHERE mois = '2025-09' AND vehicule = 'ST-102';
+
+SELECT COUNT(*) AS lignes FROM capteurs;
+
+Résultats attendus dans la base fournie
+
+Le premier exemple donne Reims et Rethel le 29 avril. Le deuxième renvoie une demande à Lyon sans solution interne. Le troisième donne 22 jours disponibles, 22 jours utilisés et 2 226 km. Le dernier compte 6 912 relevés.
+
+Reproduire avec Python
+
+Ouvrir le dossier contenant les scripts dans un terminal. Utiliser Python 3.11 ou une version compatible avec les dépendances fournies. Dans un environnement dédié, exécuter les commandes suivantes.
+
+python -m pip install -r requirements.txt
+python Maintenance.py
+python Actualiser.py SaarTE_Actualise.xlsx
+
+Maintenance.py lit la base, crée scores.csv et evaluation.json dans le sous-dossier resultats, puis affiche les métriques. Actualiser.py lit le dernier classement et les vues SQLite et crée une copie du classeur. Le classeur SaarTE.xlsx reste dans 03_Excel et SaarTE.sqlite dans 07_Data. Le script privilégie le nouveau classement de resultats et se replie sur 07_Data/scores.csv en son absence. Pour recommencer, choisir un autre nom de sortie. Excel recalcule la synthèse à l’ouverture. Si le prix du carburant ou le facteur d’émission change dans la base, recalculer le classeur et rediriger CheminExcel dans Power BI.
+
+Évaluation
+
+Les variables du modèle sont le kilométrage, les kilomètres depuis la révision, les alertes moteur, la vibration et la tension. Le réseau neuronal comporte trois couches cachées de 24, 12 et 6 neurones. La régression logistique, la forêt aléatoire et le réseau neuronal sont comparés sur les pannes de 2024 par précision moyenne (average precision). Le meilleur modèle est réentraîné avant le test chronologique sur 2025. Les relevés de décembre 2025 sont réservés au classement de janvier 2026.
+
+Sur les 1 728 observations du test, 57 correspondent à une panne le mois suivant. Les quinze contrôles mensuels couvrent 27 de ces événements. La précision est de 15 % et le rappel de 47,4 %. La précision moyenne sur toute la courbe du test est de 0,221. La précision sur les seules inspections retenues et la précision moyenne sont deux mesures différentes.
+
+Avant toute généralisation, confronter les hypothèses de coût, de disponibilité, de trajet et de panne aux contraintes observées sur le terrain. Ne pas interpréter un score comme un diagnostic.

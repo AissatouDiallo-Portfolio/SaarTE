@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "SaarTE - Aissatou Diallo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8c4d9e82-96b4-5fc8-aa86-182b92b2f6f9"
+  }
+}

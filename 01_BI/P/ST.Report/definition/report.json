@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.2.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY26SU02",
+      "reportVersionAtImport": {
+        "visual": "2.7.0",
+        "page": "2.1.0",
+        "report": "3.2.0"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "SaarTE.json",
+      "reportVersionAtImport": {
+        "visual": "2.7.0",
+        "page": "2.1.0",
+        "report": "3.2.0"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY26SU02",
+          "path": "BaseThemes/CY26SU02.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "SaarTE.json",
+          "path": "SaarTE.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "fond0.jpg",
+          "path": "fond0.jpg",
+          "type": "Image"
+        },
+        {
+          "name": "fond1.jpg",
+          "path": "fond1.jpg",
+          "type": "Image"
+        },
+        {
+          "name": "fond2.jpg",
+          "path": "fond2.jpg",
+          "type": "Image"
+        },
+        {
+          "name": "fond3.jpg",
+          "path": "fond3.jpg",
+          "type": "Image"
+        },
+        {
+          "name": "fond4.jpg",
+          "path": "fond4.jpg",
+          "type": "Image"
+        }
+      ]
+    }
+  ]
+}

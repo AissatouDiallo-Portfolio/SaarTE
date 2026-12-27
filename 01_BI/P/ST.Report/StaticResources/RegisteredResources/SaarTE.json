@@ -1,0 +1,14 @@
+{
+  "name": "SaarTE",
+  "dataColors": [
+    "#128675",
+    "#263C53",
+    "#9DBD27",
+    "#F3784D",
+    "#69ADC3",
+    "#C2D6CD"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#142433",
+  "tableAccent": "#128675"
+}

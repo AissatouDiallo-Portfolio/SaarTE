@@ -1,0 +1,62 @@
+﻿Table;Groupe;Indicateur;Interprétation;Format;DAX
+Activite;Parc;Distance;Distance sur le périmètre filtré.;#,0;SUM('Activite'[km])
+Activite;Parc;Km électriques;Km électriques sur le périmètre filtré.;#,0;SUM('Activite'[km_elec])
+Activite;Parc;Carburant;Carburant sur le périmètre filtré.;#,0;SUM('Activite'[litres])
+Activite;Parc;Recharge;Recharge sur le périmètre filtré.;#,0;SUM('Activite'[kwh])
+Activite;Parc;Jours utilisés;Jours utilisés sur le périmètre filtré.;#,0;SUM('Activite'[actifs])
+Activite;Parc;Jours disponibles;Jours disponibles sur le périmètre filtré.;#,0;SUM('Activite'[ouverts])
+Activite;Parc;Immobilisation;Immobilisation sur le périmètre filtré.;#,0;SUM('Activite'[immobilises])
+Activite;Parc;Émissions kg;Émissions kg sur le périmètre filtré.;#,0;SUM('Activite'[kg])
+Activite;Parc;Pannes constatées;Pannes constatées sur le périmètre filtré.;#,0;SUM('Activite'[pannes])
+Activite;Parc;Frais atelier;Frais atelier sur le périmètre filtré.;"#,0 ""€""";SUM('Activite'[reparations])
+Activite;Parc;Dépense énergie;Dépense énergie sur le périmètre filtré.;"#,0 ""€""";SUM('Activite'[energie])
+Activite;Parc;Véhicules;Véhicules sur le périmètre filtré.;"#,0 ""véhicules""";DISTINCTCOUNT('Activite'[vehicule])
+Activite;Parc;Km parcourus;Km parcourus sur le périmètre filtré.;"#,0 ""km""";[Distance]
+Activite;Parc;Utilisation;Jours actifs divisés par les jours disponibles, hors immobilisations.;0.0 %;DIVIDE([Jours utilisés], [Jours disponibles])
+Activite;Parc;Disponibilité;Disponibilité sur le périmètre filtré.;0.0 %;DIVIDE([Jours disponibles], [Jours disponibles] + [Immobilisation])
+Activite;Parc;Coût suivi;Énergie et atelier, hors achat et location.;"#,0 ""€""";[Dépense énergie] + [Frais atelier]
+Activite;Parc;Milliers euros;Milliers euros sur le périmètre filtré.;"#,0.0 ""k€""";DIVIDE([Coût suivi], 1000)
+Activite;Parc;Coût kilométrique;Coût kilométrique sur le périmètre filtré.;"0.000 ""€/km""";DIVIDE([Coût suivi],[Distance])
+Activite;Parc;Émissions tonnes;Émissions tonnes sur le périmètre filtré.;"#,0.0 ""t""";DIVIDE([Émissions kg],1000)
+Activite;Parc;Intensité;Grammes de CO₂e par kilomètre, énergie d’usage uniquement.;"0.0 ""g/km""";DIVIDE(1000 * [Émissions kg], [Distance])
+Activite;Parc;Part électrique;Part électrique sur le périmètre filtré.;0.0 %;DIVIDE([Km électriques],[Distance])
+Activite;Parc;Part thermique;Part thermique sur le périmètre filtré.;0.0 %;DIVIDE([Distance]-[Km électriques],[Distance])
+Activite;Parc;Parc électrique;Part des véhicules électriques parmi ceux du parc sélectionné.;0.0 %;"DIVIDE(COALESCE(CALCULATE(DISTINCTCOUNT('Parc'[vehicule]),KEEPFILTERS('Parc'[moteur]=""Électrique"")),0),DISTINCTCOUNT('Parc'[vehicule]))"
+Activite;Parc;Roulage électrique;Roulage électrique sur le périmètre filtré.;"0.0 % ""des km en électrique""";[Part électrique]
+Activite;Parc;Volume carburant;Volume carburant sur le périmètre filtré.;"#,0 ""L""";[Carburant]
+Activite;Parc;Charge totale;Charge totale sur le périmètre filtré.;"#,0 ""kWh""";[Recharge]
+Activite;Parc;Maximum jauge;Maximum jauge sur le périmètre filtré.;0 %;1
+Activite;Parc;Minimum jauge;Minimum jauge sur le périmètre filtré.;0 %;0
+Activite;Covoiturage;Participation;Participation postulée au covoiturage, 50 % par défaut.;0.0 %;SELECTEDVALUE('Adoption'[taux],0.5)
+Activite;Covoiturage;Binômes;Binômes sur le périmètre filtré.;#,0;COALESCE(COUNTROWS(Partages), 0)
+Activite;Covoiturage;Paires possibles;Paires possibles sur le périmètre filtré.;"#,0 ""binômes possibles""";[Binômes]
+Activite;Covoiturage;Distance évitable;Distance évitable sur le périmètre filtré.;"#,0 ""km""";COALESCE(SUM('Partages'[km])*[Participation], 0)
+Activite;Covoiturage;Litres évitables;Litres évitables sur le périmètre filtré.;"#,0 ""L""";COALESCE(SUM('Partages'[litres])*[Participation], 0)
+Activite;Covoiturage;Gain énergie;Montant potentiel valorisé selon la participation, hors détour.;"#,0 ""€""";COALESCE(SUM('Partages'[euros])*[Participation], 0)
+Activite;Covoiturage;CO2 évitable;CO2 évitable sur le périmètre filtré.;"0.00 ""t""";COALESCE(DIVIDE(SUM('Partages'[kg])*[Participation],1000), 0)
+Activite;Covoiturage;Places occupées;Places occupées sur le périmètre filtré.;0.0 %;DIVIDE(SUM('Partages'[passagers]),SUM('Partages'[places]))
+Activite;Covoiturage;Trafic évitable;Kilomètres modélisés comme évitables rapportés aux kilomètres parcourus.;0.0 %;DIVIDE([Distance évitable],[Distance])
+Activite;Covoiturage;Km bruts;Km bruts sur le périmètre filtré.;#,0;SUM('Partages'[km])
+Activite;Prêts;Demandes reçues;Demandes reçues sur le périmètre filtré.;#,0;COALESCE(COUNTROWS(Demandes), 0)
+Activite;Prêts;Prêts;Prêts sur le périmètre filtré.;#,0;COALESCE(SUM('Demandes'[couvert]), 0)
+Activite;Prêts;Prêts possibles;Prêts possibles sur le périmètre filtré.;"#,0 ""prêts possibles""";[Prêts]
+Activite;Prêts;Couverture;Couverture sur le périmètre filtré.;0.0 %;DIVIDE([Prêts],[Demandes reçues])
+Activite;Prêts;Reste à louer;Reste à louer sur le périmètre filtré.;"#,0 ""j""";[Demandes reçues]-[Prêts]
+Activite;Prêts;Taux résiduel;Taux résiduel sur le périmètre filtré.;0.0 %;DIVIDE([Reste à louer],[Demandes reçues])
+Activite;Prêts;Loyer initial;Loyer initial sur le périmètre filtré.;"#,0 ""€""";SUM('Demandes'[location])
+Activite;Prêts;Loyer évitable;Loyers bruts théoriquement évitables pour les demandes couvertes.;"#,0 ""€""";COALESCE(SUMX(Demandes,'Demandes'[location]*'Demandes'[couvert]), 0)
+Activite;Prêts;Coût résiduel;Coût résiduel sur le périmètre filtré.;"#,0 ""€""";[Loyer initial]-[Loyer évitable]
+Activite;Prêts;Part évitable;Part évitable sur le périmètre filtré.;0.0 %;DIVIDE([Loyer évitable],[Loyer initial])
+Activite;Atelier;Jours atelier;Jours atelier sur le périmètre filtré.;"#,0 ""j""";[Immobilisation]
+Activite;Atelier;Véhicules classés;Véhicules classés sur le périmètre filtré.;#,0;COUNTROWS(Risque)
+Activite;Atelier;Priorités;Véhicules du groupe des quinze premiers du classement national.;"#,0 ""contrôles prioritaires""";COALESCE(SUM('Risque'[priorite]), 0)
+Activite;Atelier;Prioritaires;Prioritaires sur le périmètre filtré.;0.0 %;DIVIDE([Priorités],[Véhicules classés])
+Activite;Atelier;Avec alerte;Avec alerte sur le périmètre filtré.;0.0 %;DIVIDE(COALESCE(COUNTROWS(FILTER(Risque, 'Risque'[alertes] > 0)), 0), [Véhicules classés])
+Activite;07 Temps;Distance M-1;Kilomètres du mois précédent si un seul mois est en contexte.;#,0;IF(HASONEVALUE('Mois'[ordre]), CALCULATE([Distance], DATEADD('Mois'[Date], -1, MONTH)))
+Activite;07 Temps;Variation distance;Évolution des kilomètres par rapport au mois antérieur.;0.00%;VAR _precedent = [Distance M-1] RETURN DIVIDE([Distance] - _precedent, _precedent)
+Activite;07 Temps;Distance cumulée;Kilomètres cumulés depuis janvier.;#,0;TOTALYTD([Distance], 'Mois'[Date])
+Activite;02 Énergie et coûts;Litres aux 100 km thermiques;Rapport de la consommation au kilométrage hors mode électrique.;"0.00 ""L""";DIVIDE(100 * [Carburant], [Distance] - [Km électriques])
+Activite;02 Énergie et coûts;Énergie aux 100 km électriques;Électricité par cent kilomètres parcourus en mode électrique.;"0.00 ""kWh""";DIVIDE(100 * [Recharge], [Km électriques])
+Activite;04 Covoiturage;Km restant à parcourir;Distance résiduelle théorique sans détour.;#,0;[Distance] - [Distance évitable]
+Activite;01 Activité;Km par véhicule;Rapport du kilométrage au parc actif ou disponible sur la période.;#,0;DIVIDE([Distance], [Véhicules])
+Activite;01 Activité;Rang de base;Rang décroissant parmi les bases retenues selon le taux d’utilisation.;#,0;IF(ISINSCOPE('Sites'[base]), RANKX(ALLSELECTED('Sites'[base]), [Utilisation], , DESC, DENSE))

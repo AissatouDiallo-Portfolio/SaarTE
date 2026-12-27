@@ -1,0 +1,9 @@
+﻿Origine du filtre;Détail filtré;Cardinalité;Statut;Propagation
+Sites.base;Parc.base;one → many;Active;oneDirection
+Parc.vehicule;Activite.vehicule;one → many;Active;oneDirection
+Mois.Date;Activite.DateMois;one → many;Active;oneDirection
+Parc.vehicule;Risque.vehicule;one → many;Active;oneDirection
+Parc.vehicule;Partages.libere;one → many;Active;oneDirection
+Mois.Date;Partages.jour;one → many;Active;oneDirection
+Mois.Date;Demandes.jour;one → many;Active;oneDirection
+Sites.base;Demandes.base;one → many;Active;oneDirection

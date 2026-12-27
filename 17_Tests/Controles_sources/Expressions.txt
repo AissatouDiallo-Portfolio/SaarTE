@@ -1,0 +1,5 @@
+Aissatou Diallo / SaarTE / Archive des contrôles V2
+
+Analyse lexicale et dépendances des mesures DAX. Aucun calcul de moteur.
+Mesures sans cycle relevé dans le graphe des références    61
+Verification.dax    94 unités lexicales
